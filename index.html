@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#171032">
-  <title>BOAT RACE AI Dashboard v6.5.81 | Home overview</title>
+  <title>BOAT RACE AI Dashboard v6.5.82 | Home overview</title>
 
 <script id="br6537-home-watchdog">
 (function(){
@@ -515,7 +515,7 @@ function put(k,d){if(!validate(k,d))return false;const old=get(k);if(old&&Date.p
  window.dispatchEvent(new CustomEvent('br6515-odds',{detail:{key:k}}));return true;}
  const stamp=d=>d?new Date(d.fetched_at_utc).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'未取得';
  window.__br6515Odds={key,get,put,stamp,validate};
- // v6.5.81: display-only official exhibition store shared by gateway, preview and warmup.
+ // v6.5.82: display-only official exhibition store shared by gateway, preview and warmup.
  const exPrefix='br6524:official-exhibition:',exMem=new Map(),exMaxAge=48*3600000;
  function partialIdentity595(k,d){const t=Date.parse(d?.checked_at_utc),r=Date.parse(d?.received_at_utc);return !!k&&!!d&&key(d.date,d.venue,d.race)===k&&d.source==='BOAT RACE official beforeinfo'&&d.upstream_http===200&&d.source_url==='https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd='+d.date.replace(/-/g,'')+'&jcd='+String(Number(d.venue)).padStart(2,'0')+'&rno='+Number(d.race)&&!d.display_gateway?.suppressed&&Number.isFinite(t)&&Number.isFinite(r)&&t<=r&&r-t<=60000&&r<=Date.now()+5000;}
  function exNormalize595(k,d){if(!d||!Object.prototype.hasOwnProperty.call(d,'official_display_observation'))return d;const o=d.official_display_observation;if(o?.display_only!==true||!['partial','complete'].includes(o.time?.status)||!partialIdentity595(k,d)||!Array.isArray(o.time.values)||o.time.values.length<1||o.time.values.length>6)return null;return {...d,status:o.time.values.length===6?'verified_table':'partial_official_table',exhibition_count:o.time.values.length,values:o.time.values,display_only:true};}
@@ -532,7 +532,7 @@ function put(k,d){if(!validate(k,d))return false;const old=get(k);if(old&&Date.p
   window.dispatchEvent(new CustomEvent('br6524-exhibition',{detail:{key:k}}));return true;
  }
  const exStamp=d=>new Date(d.received_at_utc||d.checked_at_utc).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
- // v6.5.81: independent display-only official ST evidence. Never feed prediction inputs.
+ // v6.5.82: independent display-only official ST evidence. Never feed prediction inputs.
  const stPrefix='br6557:official-start-display:',stMem=new Map(),stMaxAge=48*3600000;
  function stDisplayValid(k,d){
   if(!k||!d||key(d.date,d.venue,d.race)!==k||d.source!=='BOAT RACE official beforeinfo'||d.upstream_http!==200||d.display_only!==true||!['candidate_six_boats','candidate_partial_boats'].includes(d.official_start_audit?.status)||!startSubset595(d.official_start_audit.values,d.official_start_audit.status==='candidate_six_boats'))return false;
@@ -751,6 +751,7 @@ main > #enterpriseBar,main > #enterpriseDecision,main > #enterpriseQuickNav,main
 #cockpitPrediction .br41-description p{font-size:.78rem}
 #cockpitPrediction #heroPredict{font-size:.88rem;min-height:44px;padding:8px 12px}
 </style>
+<style>.nexus550-grid{display:grid;grid-template-columns:52px repeat(12,minmax(33px,1fr));gap:3px;overflow-x:auto;font-size:11px;padding:4px 0}.nexus550-grid span{min-height:25px;display:flex;align-items:center;justify-content:center;white-space:nowrap;border:1px solid #65547d;border-radius:4px;padding:2px;color:inherit}.nexus550-grid span:nth-child(13n+1){justify-content:flex-start;font-weight:600}#nexusReliabilityDetail p,#nexusConfidenceBoard p{font-size:.78rem;overflow-wrap:anywhere}</style>
 </head>
 <body>
 <header><div class="eyebrow">BOAT RACE / 24 VENUES · v4.9.10</div><h1>BOAT RACE <span style="color:#50e8c6">AI</span></h1><small>予想・結果・回収率をひとつに</small></header>
@@ -768,6 +769,7 @@ main > #enterpriseBar,main > #enterpriseDecision,main > #enterpriseQuickNav,main
 <div id="br6521Home"><div class="bh-top"><h2>本日のホーム</h2><small id="bhDay">読み込み中…</small></div>
  <section class="bh-card bh-blue"><div class="bh-head"><strong id="bhRun">実行記録未確認</strong><small id="bhRunStamp"></small></div><div id="bhOps">データ取得待ち</div><button type="button" class="bh-link" data-open="admin">管理・診断へ ›</button></section>
  <section class="bh-card"><div class="bh-head"><h3>本日の開催状況</h3><small id="bhScheduleStamp"></small></div><div class="bh-grid" id="bhSchedule">開催情報を取得中…</div><div id="bhProgress"></div><div class="bh-head" style="margin-top:14px"><h3>直近の締切予定</h3></div><div id="bhNext"></div><button type="button" class="bh-link" data-open="detail">レース詳細・全国24場へ ›</button></section>
+ <section class="bh-card bh-blue"><details id="nexusReliabilityHome"><summary>NEXUS・全国12R信頼度／学習検証</summary><div id="nexusConfidenceBoard" aria-live="polite">開くと取得します。</div><div id="nexusReliabilityDetail" aria-live="polite"></div><button type="button" id="nexusReliabilityRefresh" class="bh-link">再取得</button></details></section>
  <section class="bh-card bh-blue"><div class="bh-head"><h3>本日の NEXUS 成績（元CORE）</h3><small id="bhCompareStamp"></small></div><small id="bhCompareNote"></small><div id="bhCompare">成績取得待ち</div><details id="nexusResearchHome"><summary>NEXUS・正式採用モデルの研究成績</summary><p class="muted">締切前の正式採用記録のみ。元CORE成績とは別集計・仮想結果。</p><div id="nexusResearchResult" aria-live="polite">開くと取得します。</div><button type="button" id="nexusResearchRefresh" class="bh-link">再取得</button></details><button type="button" class="bh-link" data-open="analysis">詳しい成績・比較へ ›</button><button type="button" class="bh-link" data-open="outcomes">全国結果へ ›</button></section>
  <section class="bh-card bh-blue"><details id="br6550HomeCoverage"><summary>NEXUS・CORE入力充足率と決まり手</summary><div id="bhCoverage">取得率の確認待ち</div><div class="bh-line"><strong>決まり手の蓄積</strong></div><small id="bhTechnique"></small><p class="bh-status" id="bhTechStamp"></p><details><summary>取得率・集計の見方</summary><p class="bh-muted">当日の現行モデルで保存した予想の取得率です。展示前後を別集計し、旧モデルや未保存データを混ぜません。取得率は精度ではありません。決まり手件数は蓄積全期間の記録であり、その他の取得元は公式確認済みとは限りません。</p></details></details></section>
  <section class="bh-card" style="border-color:#c9a34e"><details id="ev664Home"><summary><strong style="color:#e9c775">AI EVOLVE</strong> <small>学習・研究状況</small></summary><div id="ev664Overview" aria-live="polite">開くと取得します。</div><div id="ev664Research"></div><details id="ev664LegacyHome"><summary>従来の1着補正・PDCA（詳細）</summary><p class="bh-muted">全着順の研究とは別モデルです。</p><button type="button" class="bh-link" id="ev571Load">従来モデルの学習状況を確認</button><div id="ev571Out" aria-live="polite">必要なときに取得します。</div></details><button type="button" class="bh-link" id="ev664AnalysisLink">詳しいEVOLVE成績へ ›</button></details></section>
@@ -963,7 +965,7 @@ main > #enterpriseBar,main > #enterpriseDecision,main > #enterpriseQuickNav,main
       <button class="secondary danger" id="clear" style="margin-top:10px">全記録を削除</button>
     </div>
   </section>
-  <div class="footer">個人用ダッシュボード v6.5.81<br>公式・非公式の取得元を区別する個人用研究ダッシュボード / 予測は未校正・投票推奨ではありません</div>
+  <div class="footer">個人用ダッシュボード v6.5.82<br>公式・非公式の取得元を区別する個人用研究ダッシュボード / 予測は未校正・投票推奨ではありません</div>
 </main>
 <script>
 const VENUES=['桐生','戸田','江戸川','平和島','多摩川','浜名湖','蒲郡','常滑','津','三国','びわこ','住之江','尼崎','鳴門','丸亀','児島','宮島','徳山','下関','若松','芦屋','福岡','唐津','大村'];
@@ -2042,9 +2044,9 @@ loadAutoPredictions();
     for(const x of raw){const key=String(x?.combination||''),parts=key.split('-');if(!/^[1-6]-[1-6]-[1-6]$/.test(key)||new Set(parts).size!==3||seen.has(key)||!br6517Finite(x?.probability)||Number(x.probability)<0||Number(x.probability)>1)return null;seen.add(key);rows.push({key,parts:parts.map(Number),p:Number(x.probability)});}
     return Math.abs(rows.reduce((n,x)=>n+x.p,0)-1)<.001?rows:null;
   }
-  // v6.5.81: illustrative, client-only maneuver animation. No scoring, result or odds input.
+  // v6.5.82: illustrative, client-only maneuver animation. No scoring, result or odds input.
   const motion41Types={inside_hold:{label:'イン逃げ・内残り',description:'内側の艇が小さい旋回半径で回る形。外側の艇は広い弧を描きます。'},inside_sashi:{label:'内差し',description:'内側の艇が先に旋回し、その後ろから2コースの艇が内寄りの軌道へ入る形。'},center_attack:{label:'センターまくり',description:'センターの艇が外側から先行して旋回する形。内側の艇との軌道の違いを示します。'},outside_break:{label:'まくり差し・外伸び',description:'外寄りの艇が旋回中に内側へ寄る形。艇の間を通る動きは模式的な表現です。'}};
-  // v6.5.81: authored illustrative paths, not trajectory inference.
+  // v6.5.82: authored illustrative paths, not trajectory inference.
   function motion41Point(lane,kind,t){
     const r=44+(lane-1)*23,cx=525,cy=205;
     const actor={inside_hold:1,inside_sashi:2,center_attack:3,outside_break:4}[kind];
@@ -2190,7 +2192,7 @@ loadAutoPredictions();
       fold.addEventListener('toggle',async()=>{if(!fold.open||busy||done||!sameSelection())return;busy=true;out.textContent='展示前の保存済み予想を確認中…';try{const prior=await readSaved40(window.__br6515Odds.key(date,venue,race),'pre');if(!sameSelection()||!panel.isConnected)return;if(!prior){out.textContent='展示前の保存済み予想はありません。';done=true;return;}const pre=prior.fourth,preDist=br6517Distribution(pre);if(!preDist||!dist){out.textContent='比較に必要な120通りの保存データが揃いません。';done=true;return;}out.replaceChildren();const t=el('table',undefined,'br6517-positions'),h=el('tr');['艇','展示前1着','展示後1着'].forEach(x=>h.append(el('th',x)));const th=el('thead');th.append(h);t.append(th);const tb=el('tbody');for(let n=1;n<=6;n++){const tr=el('tr');tr.append(el('td',n+'号艇'),el('td',br6517Pct(preDist.reduce((a,x)=>a+(x.parts[0]===n?x.p:0),0))),el('td',br6517Pct(dist.reduce((a,x)=>a+(x.parts[0]===n?x.p:0),0))));tb.append(tr);}t.append(tb);out.append(t,el('p','保存時点の推定値の比較です。変化の原因を展示だけに限定できません。','muted'));done=true;}catch(e){if(sameSelection()&&panel.isConnected)out.textContent='取得失敗：'+String(e.message||e)+'（閉じて開くと再試行）';}finally{busy=false;}});panel.append(fold);
     }
   }
-  // v6.5.81: bounded in-memory saved prediction reads, stable render identity.
+  // v6.5.82: bounded in-memory saved prediction reads, stable render identity.
   const saved40=new Map(),flight40=new Map(),readFlight40=new Map(),checked40=new Map();
   let lastSelection40=null,renderEpoch40=0,renderSignature40=null,showResearch531=true,manualResearch536=null;
   function researchVisible536(record){return !!record?.displayFourth&&(manualResearch536===null?record.displayFourth.main_research_display?.version==='main-research-display-v1':manualResearch536);}
@@ -2902,7 +2904,7 @@ main,main>*,.v431-panel,.v431-panel>*,.v431-controls,.v431-controls>*{min-width:
    });
  }
  // Ensure top-level header does not misrepresent an older release.
- const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.81';
+ const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.82';
  const title=document.querySelector('title');if(title)title.textContent='BOAT RACE AI Dashboard v4.4.0';
  // The venue selector already exists in race view; start on race rather than the duplicate 24-venue home.
  const initial=nav.querySelector('[data-tab="raceView"]');if(initial)initial.click();
@@ -2994,7 +2996,7 @@ if(watch){
 // Result finance: use ONLY settled pre-race snapshots; exclude pending and missing.
 // Replace old footer version text without changing legacy model labels.
 document.querySelectorAll('.footer').forEach(f=>{f.innerHTML=f.innerHTML.replace(/v4\.3\.5/g,'v4.4.1');});
-const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.81';
+const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.82';
 })();
 </script>
 
@@ -3047,7 +3049,7 @@ window.addEventListener('focus',()=>refresh(false));
 nav?.addEventListener('click',e=>{if(e.target.closest('[data-tab]'))setTimeout(()=>refresh(true),250);});
 setTimeout(()=>refresh(true),900);
 // Diagnose pending vs absent snapshot; neither is automatically a losing bet.
-const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.81';
+const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.82';
 document.querySelectorAll('footer,.footer').forEach(x=>{x.innerHTML=x.innerHTML.replace(/v4\.4\.1|v4\.3\.5/g,'v4.4.3');});
 })();
 </script>
@@ -4615,7 +4617,7 @@ function boot(){
  const official=document.createElement('a');official.href='https://www.boatrace.jp/';official.target='_blank';official.rel='noopener noreferrer';official.textContent='公式BOAT RACEで確認';
  body.append(document.createElement('br'),official);details.append(summary,body);notice.insertAdjacentElement('afterend',details);
  // Version label describes dashboard UI, not Worker deployment.
- const eyebrow=document.querySelector('header .eyebrow');if(eyebrow){eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.81';}
+ const eyebrow=document.querySelector('header .eyebrow');if(eyebrow){eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.82';}
  document.title='BOAT RACE AI | Dashboard';
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
@@ -4796,7 +4798,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    const normalizeStatus=()=>{const current=status.textContent||'';if(current!==message&&/HTTP 404/.test(current))status.textContent=message;};
    const obs=new MutationObserver(normalizeStatus);obs.observe(status,{childList:true,characterData:true,subtree:true});normalizeStatus();}
   // Mark the consolidated UI revision without claiming the Worker was updated.
-  const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.81';
+  const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.82';
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
@@ -5051,9 +5053,9 @@ function init(){const home=$('home'),manage=$('manageView');if(!home||!manage)re
  const globalMetrics=document.querySelector('main > .grid');if(globalMetrics){const stats=$('stats');if(stats)stats.prepend(globalMetrics);}
  const legacyHome=$('v620HomeHeader');if(legacyHome)legacyHome.hidden=true;
  const topQuick=$('v590QuickNav');if(topQuick)topQuick.hidden=true;
- const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.81';document.title='BOAT RACE AI Dashboard v6.5.81';
+ const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.82';document.title='BOAT RACE AI Dashboard v6.5.82';
  const oldHomeLink=[...manage.querySelectorAll('button')].find(b=>b.textContent==='全国24場を開く');if(oldHomeLink){oldHomeLink.textContent='全国24場・レース詳細を開く';oldHomeLink.onclick=e=>{e.stopImmediatePropagation();nav('detail');};oldHomeLink.addEventListener('click',e=>{e.stopImmediatePropagation();nav('detail');},true);}
- const footer=document.querySelector('.footer');if(footer)footer.innerHTML=footer.innerHTML.replace(/v\d+\.\d+\.\d+/,'v6.5.81');
+ const footer=document.querySelector('.footer');if(footer)footer.innerHTML=footer.innerHTML.replace(/v\d+\.\d+\.\d+/,'v6.5.82');
  }catch(e){console.warn('Home optional layout:',e);}return true;
 }
 function bootHome(){try{if(init())return true;}catch(e){console.warn('Home boot:',e);homeStarted=false;}return false;}
@@ -5435,5 +5437,18 @@ function render(j,err=false){out.replaceChildren();const msg=document.createElem
 async function load(force=false){if(!vis()||busy)return;const date=today();if(!force&&last?.date===date&&Date.now()-at<300000)return;busy=true;btn.disabled=true;const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);try{const r=await fetch('https://boat-race-api.7phr5nzkbt.workers.dev/nexus-research-results?date='+date,{cache:'no-store',signal:ctl.signal});const j=await r.json();if(!r.ok||j.date!==date||j.version!=='nexus-research-results-v1'||!['reported','no_records'].includes(j.status))throw Error('not available');if(today()!==date)return;last=j;at=Date.now();render(j);}catch{if(last?.date===today())render(last,true);else render(null);}finally{clearTimeout(timer);busy=false;btn.disabled=false;}}
 box.addEventListener('toggle',()=>load());btn.addEventListener('click',()=>load(true));document.addEventListener('visibilitychange',()=>load());setInterval(()=>load(),60000);
 })();</script>
+<script id="nexus-reliability-6582">(()=>{'use strict';
+const root=document.getElementById('nexusReliabilityHome'),board=document.getElementById('nexusConfidenceBoard'),detail=document.getElementById('nexusReliabilityDetail'),btn=document.getElementById('nexusReliabilityRefresh');if(!root||!board||!detail||!btn)return;
+const API='https://boat-race-api.7phr5nzkbt.workers.dev',names=['桐生','戸田','江戸川','平和島','多摩川','浜名湖','蒲郡','常滑','津','三国','びわこ','住之江','尼崎','鳴門','丸亀','児島','宮島','徳山','下関','若松','芦屋','福岡','唐津','大村'];const day=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10),number=x=>typeof x==='number'&&Number.isFinite(x)?x.toFixed(4):'—',pct=x=>typeof x==='number'&&Number.isFinite(x)?(100*x).toFixed(1)+'%':'—';let busy=false,last=0,lastDate=null;
+function el(tag,text,parent){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(parent)parent.append(n);return n;}
+function matrix(j){board.replaceChildren();el('p',j.date+' ／ 保存済み信頼度のみ。暫＝暫定、—＝未保存、未＝未評価。',board);if(!j.rows.length){el('p','表示できる保存記録がありません（'+j.status+'）。',board);return;}const grid=el('div',undefined,board);grid.className='nexus550-grid';const cells=new Map(j.rows.map(r=>[r.venue+'-'+r.race,r]));const venues=[...new Set(j.rows.map(r=>r.venue))].sort((a,b)=>a-b);el('span','場',grid);for(let i=1;i<=12;i++)el('span',i+'R',grid);for(const v of venues){el('span',names[v-1]||String(v),grid);for(let n=1;n<=12;n++){const r=cells.get(v+'-'+n),g=r?.grade,valid=['SS','S','A','B','C','未評価'].includes(g);const c=el('span',!r?'—':r.excluded?'除外':!valid||g==='未評価'?'未':(r.provisional?'暫':'')+g,grid);c.title=(names[v-1]||v)+' '+n+'R ／ '+(r?.excluded?'除外':valid?(r.provisional?'暫定 ':'')+g+' ／ 検証 '+r.samples+'R':'保存なし');}}}
+function report(j){detail.replaceChildren();el('p','研究状況：'+j.status,detail);if(!['evaluated','collecting'].includes(j.status))return;el('p','過去30日枠 '+j.days.length+'日取得 ／ '+j.samples+'R照合 ／ 学習 '+j.train_samples+'R・検証 '+j.test_samples+'R',detail);const c=j.confidence_model,h=c?.holdout;if(h){el('p','信頼度：Brier '+number(h.raw_brier)+' → '+number(h.model_brier)+' ／ Log Loss '+number(h.raw_log_loss)+' → '+number(h.model_log_loss),detail);el('p','係数は研究用。正式な信頼度・着順に未適用。',detail);const fold=el('details',undefined,detail);el('summary','学習した項目別係数',fold);for(let i=0;i<c.features.length;i++)el('p',c.features[i]+'：'+number(c.weights.values[i])+' ／ 欠損係数 '+number(c.weights.missing[i]),fold);}
+for(const [k,a] of Object.entries(j.rank_calibration||{})){const orig=a.holdout?.find(x=>x.temperature===1),fit=a.holdout?.find(x=>x.temperature===a.train_selected);el('p',(k==='rank2'?'2着':'3着')+'条件付き検証：'+(orig?.n||0)+'R ／ Log Loss '+number(orig?.log_loss)+' → '+number(fit?.log_loss)+' ／ 温度 '+(a.train_selected??'未選択'),detail);}
+for(const [k,a] of Object.entries(j.rank_interactions||{})){const h=a.holdout;el('p',(k==='rank2'?'2着':'3着')+'相互関係学習：学習 '+a.train_samples+'R ／ 検証 '+(h?.n||0)+'R ／ Log Loss '+number(h?.raw_log_loss)+' → '+number(h?.learned_log_loss),detail);}const st=el('details',undefined,detail);el('summary','条件別の予測誤差（原因の断定ではない）',st);for(const [k,a] of Object.entries(j.strata||{}))el('p',k+' ／ '+a.n+'R ／ 1着 '+pct(a.head_accuracy)+' ／ 2着条件付き '+pct(a.second_conditional_accuracy)+' ／ 3着条件付き '+pct(a.third_conditional_accuracy)+' ／ 誤差 '+number(a.joint_log_loss),st);
+const lg=el('details',undefined,detail);el('summary','過去30日・保存当時の信頼度別成績',lg);for(const [k,a] of Object.entries(j.long_term_grades||{})){if(!a.saved)continue;el('p',k.replace('confirmed:','').replace('provisional:','暫定 ')+' ／ '+a.settled+'/'+a.saved+'R ／ 一致率 '+pct(a.hit_rate_percent==null?null:a.hit_rate_percent/100)+' ／ 仮想回収率 '+pct(a.roi_percent==null?null:a.roi_percent/100),lg);}el('p','2・3着の条件付き精度は、実際の上位着順を条件とする研究指標です。収益・的中を保証するものではありません。',detail);}
+async function load(force=false){if(!root.open||document.hidden||!root.getClientRects().length||busy)return;const d=day();if(!force&&lastDate===d&&Date.now()-last<300000)return;busy=true;btn.disabled=true;const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);try{const res=await fetch(API+'/nexus-confidence-board?date='+d,{cache:'no-store',signal:ctl.signal}),j=await res.json();if(!res.ok||j.date!==d||!Array.isArray(j.rows)||!['reported','no_records'].includes(j.status))throw Error('board');if(day()!==d)return;matrix(j);const res2=await fetch(API+'/nexus-reliability-research?date='+d,{cache:'no-store',signal:ctl.signal}),v=await res2.json();if(!res2.ok||v.date!==d||v.version!=='nexus-reliability-research-v1')throw Error('research');if(day()!==d)return;report(v);lastDate=d;last=Date.now();}catch{if(lastDate!==d){board.textContent='取得できません。再取得してください。';detail.textContent='研究結果未確認';}else{detail.textContent='更新失敗。前回の一覧は最新とは限りません。';}}finally{clearTimeout(timer);busy=false;btn.disabled=false;}}
+root.addEventListener('toggle',()=>load());btn.addEventListener('click',()=>load(true));document.addEventListener('visibilitychange',()=>load());setInterval(()=>load(),60000);
+})();</script>
+
 </body>
 </html>
