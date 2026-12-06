@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#171032">
-  <title>BOAT RACE AI Dashboard v6.5.79 | Home overview</title>
+  <title>BOAT RACE AI Dashboard v6.5.80 | Home overview</title>
 
 <script id="br6537-home-watchdog">
 (function(){
@@ -515,7 +515,7 @@ function put(k,d){if(!validate(k,d))return false;const old=get(k);if(old&&Date.p
  window.dispatchEvent(new CustomEvent('br6515-odds',{detail:{key:k}}));return true;}
  const stamp=d=>d?new Date(d.fetched_at_utc).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'未取得';
  window.__br6515Odds={key,get,put,stamp,validate};
- // v6.5.79: display-only official exhibition store shared by gateway, preview and warmup.
+ // v6.5.80: display-only official exhibition store shared by gateway, preview and warmup.
  const exPrefix='br6524:official-exhibition:',exMem=new Map(),exMaxAge=48*3600000;
  function partialIdentity595(k,d){const t=Date.parse(d?.checked_at_utc),r=Date.parse(d?.received_at_utc);return !!k&&!!d&&key(d.date,d.venue,d.race)===k&&d.source==='BOAT RACE official beforeinfo'&&d.upstream_http===200&&d.source_url==='https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd='+d.date.replace(/-/g,'')+'&jcd='+String(Number(d.venue)).padStart(2,'0')+'&rno='+Number(d.race)&&!d.display_gateway?.suppressed&&Number.isFinite(t)&&Number.isFinite(r)&&t<=r&&r-t<=60000&&r<=Date.now()+5000;}
  function exNormalize595(k,d){if(!d||!Object.prototype.hasOwnProperty.call(d,'official_display_observation'))return d;const o=d.official_display_observation;if(o?.display_only!==true||!['partial','complete'].includes(o.time?.status)||!partialIdentity595(k,d)||!Array.isArray(o.time.values)||o.time.values.length<1||o.time.values.length>6)return null;return {...d,status:o.time.values.length===6?'verified_table':'partial_official_table',exhibition_count:o.time.values.length,values:o.time.values,display_only:true};}
@@ -532,7 +532,7 @@ function put(k,d){if(!validate(k,d))return false;const old=get(k);if(old&&Date.p
   window.dispatchEvent(new CustomEvent('br6524-exhibition',{detail:{key:k}}));return true;
  }
  const exStamp=d=>new Date(d.received_at_utc||d.checked_at_utc).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
- // v6.5.79: independent display-only official ST evidence. Never feed prediction inputs.
+ // v6.5.80: independent display-only official ST evidence. Never feed prediction inputs.
  const stPrefix='br6557:official-start-display:',stMem=new Map(),stMaxAge=48*3600000;
  function stDisplayValid(k,d){
   if(!k||!d||key(d.date,d.venue,d.race)!==k||d.source!=='BOAT RACE official beforeinfo'||d.upstream_http!==200||d.display_only!==true||!['candidate_six_boats','candidate_partial_boats'].includes(d.official_start_audit?.status)||!startSubset595(d.official_start_audit.values,d.official_start_audit.status==='candidate_six_boats'))return false;
@@ -963,7 +963,7 @@ main > #enterpriseBar,main > #enterpriseDecision,main > #enterpriseQuickNav,main
       <button class="secondary danger" id="clear" style="margin-top:10px">全記録を削除</button>
     </div>
   </section>
-  <div class="footer">個人用ダッシュボード v6.5.79<br>公式・非公式の取得元を区別する個人用研究ダッシュボード / 予測は未校正・投票推奨ではありません</div>
+  <div class="footer">個人用ダッシュボード v6.5.80<br>公式・非公式の取得元を区別する個人用研究ダッシュボード / 予測は未校正・投票推奨ではありません</div>
 </main>
 <script>
 const VENUES=['桐生','戸田','江戸川','平和島','多摩川','浜名湖','蒲郡','常滑','津','三国','びわこ','住之江','尼崎','鳴門','丸亀','児島','宮島','徳山','下関','若松','芦屋','福岡','唐津','大村'];
@@ -2042,9 +2042,9 @@ loadAutoPredictions();
     for(const x of raw){const key=String(x?.combination||''),parts=key.split('-');if(!/^[1-6]-[1-6]-[1-6]$/.test(key)||new Set(parts).size!==3||seen.has(key)||!br6517Finite(x?.probability)||Number(x.probability)<0||Number(x.probability)>1)return null;seen.add(key);rows.push({key,parts:parts.map(Number),p:Number(x.probability)});}
     return Math.abs(rows.reduce((n,x)=>n+x.p,0)-1)<.001?rows:null;
   }
-  // v6.5.79: illustrative, client-only maneuver animation. No scoring, result or odds input.
+  // v6.5.80: illustrative, client-only maneuver animation. No scoring, result or odds input.
   const motion41Types={inside_hold:{label:'イン逃げ・内残り',description:'内側の艇が小さい旋回半径で回る形。外側の艇は広い弧を描きます。'},inside_sashi:{label:'内差し',description:'内側の艇が先に旋回し、その後ろから2コースの艇が内寄りの軌道へ入る形。'},center_attack:{label:'センターまくり',description:'センターの艇が外側から先行して旋回する形。内側の艇との軌道の違いを示します。'},outside_break:{label:'まくり差し・外伸び',description:'外寄りの艇が旋回中に内側へ寄る形。艇の間を通る動きは模式的な表現です。'}};
-  // v6.5.79: authored illustrative paths, not trajectory inference.
+  // v6.5.80: authored illustrative paths, not trajectory inference.
   function motion41Point(lane,kind,t){
     const r=44+(lane-1)*23,cx=525,cy=205;
     const actor={inside_hold:1,inside_sashi:2,center_attack:3,outside_break:4}[kind];
@@ -2190,7 +2190,7 @@ loadAutoPredictions();
       fold.addEventListener('toggle',async()=>{if(!fold.open||busy||done||!sameSelection())return;busy=true;out.textContent='展示前の保存済み予想を確認中…';try{const prior=await readSaved40(window.__br6515Odds.key(date,venue,race),'pre');if(!sameSelection()||!panel.isConnected)return;if(!prior){out.textContent='展示前の保存済み予想はありません。';done=true;return;}const pre=prior.fourth,preDist=br6517Distribution(pre);if(!preDist||!dist){out.textContent='比較に必要な120通りの保存データが揃いません。';done=true;return;}out.replaceChildren();const t=el('table',undefined,'br6517-positions'),h=el('tr');['艇','展示前1着','展示後1着'].forEach(x=>h.append(el('th',x)));const th=el('thead');th.append(h);t.append(th);const tb=el('tbody');for(let n=1;n<=6;n++){const tr=el('tr');tr.append(el('td',n+'号艇'),el('td',br6517Pct(preDist.reduce((a,x)=>a+(x.parts[0]===n?x.p:0),0))),el('td',br6517Pct(dist.reduce((a,x)=>a+(x.parts[0]===n?x.p:0),0))));tb.append(tr);}t.append(tb);out.append(t,el('p','保存時点の推定値の比較です。変化の原因を展示だけに限定できません。','muted'));done=true;}catch(e){if(sameSelection()&&panel.isConnected)out.textContent='取得失敗：'+String(e.message||e)+'（閉じて開くと再試行）';}finally{busy=false;}});panel.append(fold);
     }
   }
-  // v6.5.79: bounded in-memory saved prediction reads, stable render identity.
+  // v6.5.80: bounded in-memory saved prediction reads, stable render identity.
   const saved40=new Map(),flight40=new Map(),readFlight40=new Map(),checked40=new Map();
   let lastSelection40=null,renderEpoch40=0,renderSignature40=null,showResearch531=true,manualResearch536=null;
   function researchVisible536(record){return !!record?.displayFourth&&(manualResearch536===null?record.displayFourth.main_research_display?.version==='main-research-display-v1':manualResearch536);}
@@ -2210,7 +2210,7 @@ loadAutoPredictions();
     const probabilities=d.sort((a,b)=>b.p-a.p||a.key.localeCompare(b.key)).map(x=>({combination:x.key,probability:x.p}));
     return {...p,model:m.group,probabilities,scenarios,scenario_distributions:[],tickets:probabilities.slice(0,6).map(x=>({combination:x.combination,heuristic_probability:x.probability,stake_yen:100})),main_research_display:m};
   }
-  function readSaved40(k,phase){const id=k+'/'+phase;if(readFlight40.has(id))return readFlight40.get(id);const [date,venue,race]=k.split('/');const job=(async()=>{const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);try{const res=await fetch(API+'/prediction4?'+new URLSearchParams({date,venue,race,phase,main_research:'1',provisional:'1',display_evidence:'1',method_research:'1'}),{cache:'no-store',signal:ctl.signal});if(res.status===404)return null;if(!res.ok)throw Error('HTTP '+res.status);const body=await res.json();if(body.status==='not_saved')return null;const p=body.prediction;if(!p||p.date!==date||Number(p.venue)!==Number(venue)||Number(p.race)!==Number(race)||p.phase!==phase||!validTickets(p.tickets)||!p.tickets.every(t=>br6517Finite(t.heuristic_probability)&&Number(t.heuristic_probability)>=0&&Number(t.heuristic_probability)<=1))throw Error('保存済み予想の対象・形式が不正です');const evidence=body.display_evidence?.version==='saved-display-evidence-v1'?body.display_evidence:null;const base={...p,display_evidence:evidence,method_research:body.method_research||null};return {fourth:base,displayFourth:mainResearch527(base,body.main_research),phaseUsed:phase,createdAt:body.created_at||null};}finally{clearTimeout(timer);}})();readFlight40.set(id,job);job.then(()=>readFlight40.delete(id),()=>readFlight40.delete(id));return job;}
+  function readSaved40(k,phase){const id=k+'/'+phase;if(readFlight40.has(id))return readFlight40.get(id);const [date,venue,race]=k.split('/');const job=(async()=>{const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);try{const res=await fetch(API+'/prediction4?'+new URLSearchParams({date,venue,race,phase,main_research:'1',provisional:'1',display_evidence:'1',method_research:'1',confidence:'1'}),{cache:'no-store',signal:ctl.signal});if(res.status===404)return null;if(!res.ok)throw Error('HTTP '+res.status);const body=await res.json();if(body.status==='not_saved')return null;const p=body.prediction;if(!p||p.date!==date||Number(p.venue)!==Number(venue)||Number(p.race)!==Number(race)||p.phase!==phase||!validTickets(p.tickets)||!p.tickets.every(t=>br6517Finite(t.heuristic_probability)&&Number(t.heuristic_probability)>=0&&Number(t.heuristic_probability)<=1))throw Error('保存済み予想の対象・形式が不正です');const evidence=body.display_evidence?.version==='saved-display-evidence-v1'?body.display_evidence:null;const base={...p,display_evidence:evidence,method_research:body.method_research||null};return {fourth:base,displayFourth:mainResearch527(base,body.main_research),confidence:body.confidence||null,phaseUsed:phase,createdAt:body.created_at||null};}finally{clearTimeout(timer);}})();readFlight40.set(id,job);job.then(()=>readFlight40.delete(id),()=>readFlight40.delete(id));return job;}
   const status40=(record,extra='')=>{const m=document.getElementById('heroPredictionMeta'),raw=String(record?.fourth?.created_at_utc||record?.createdAt||''),t=Date.parse(raw),explicitZone=/(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw),stamp=Number.isFinite(t)&&explicitZone?new Date(t).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' JST':raw?raw+'（時刻帯未確認）':'未取得';const lines=record?[(record.phaseUsed==='final'?'展示後':'展示前')+'・保存済み　CORE評価 '+br6517Pct(record.fourth.feature_coverage_ratio),(record.fourth?.created_at_utc?'CORE生成 ':'保存 ')+stamp]:['保存済み予想未確認'];if(researchVisible536(record)){const model=record.displayFourth.main_research_display;lines.push(br6574ModelLabel(model)+(model?.version==='provisional-research-display-v1'?'・暫定研究（正式採用前）':'・検証済み研究表示'));if(model?.recorded_at_utc&&Number.isFinite(Date.parse(model.recorded_at_utc)))lines.push('研究保存 '+new Date(model.recorded_at_utc).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' JST');}if(extra)lines.push(extra);const text=lines.join('\n');if(m.textContent!==text)m.textContent=text;};
   function acceptSaved44(old,next){if(!next)return false;if(!old)return true;if(old.phaseUsed==='final'&&next.phaseUsed!=='final')return false;if(old.phaseUsed!==next.phaseUsed)return true;if(old.displayFourth&&!next.displayFourth&&old.fourth?.created_at_utc===next.fourth?.created_at_utc)return false;const a=Date.parse(old.createdAt||''),b=Date.parse(next.createdAt||'');return !Number.isFinite(a)||(Number.isFinite(b)&&b>=a);}
   function remember40(k,record){saved40.delete(k);saved40.set(k,record);while(saved40.size>24)saved40.delete(saved40.keys().next().value);}
@@ -2245,6 +2245,7 @@ loadAutoPredictions();
       const main=el('div',undefined,'v433-bet-group br6517-candidate br39-main');tickets.append(main);
       const analysis=el('section',undefined,'br6517-scenario');scenarioView.append(analysis);
       if(record?.displayFourth){const toggle=el('button',showResearch531?'元のCOREを表示':record.displayFourth.main_research_display?.version==='provisional-research-display-v1'?'暫定研究モデルを比較':'学習モデルを表示','bh-link');toggle.type='button';toggle.setAttribute('aria-pressed',String(showResearch531));toggle.addEventListener('click',()=>{if(!sameSelection())return;manualResearch536=!researchVisible536(record);showResearch531=manualResearch536;renderSaved40(currentKey,record,extra);});main.append(toggle);}else if(record?.fourth)main.append(el('p','学習モデルの事前保存なし・元COREを表示','muted'));
+      if(record?.phaseUsed==='final'){const c=showResearch531?record.confidence?.formal:record.confidence?.core;const cf=el('details',undefined,'br6517-fold');cf.dataset.br6574Key='confidence548';cf.append(el('summary','予測信頼度（研究） '+(c?.version==='nexus-confidence-research-v1'&&['SS','S','A','B','C','未評価'].includes(c.grade)?c.grade:'未評価')));const pc=x=>typeof x==='number'&&Number.isFinite(x)?(100*x).toFixed(1)+'%':'—';if(c?.version==='nexus-confidence-research-v1'){cf.append(el('p','保存候補の確率合計（未校正） '+pc(c.raw_mass)+' ／ 過去の補正推定 '+pc(c.calibrated)+' ／ 同系統・同帯 '+Number(c.samples||0)+'R','muted'));if(Array.isArray(c.interval))cf.append(el('p','過去実測の95%区間 '+pc(c.interval[0])+'〜'+pc(c.interval[1]),'muted'));cf.append(el('p','データ充足 '+pc(c.feature_coverage)+' ／ 公式ST '+(c.official_st?'6艇':'未確認')+' ／ モデル間の1着確率差 '+pc(c.head_disagreement),'muted'));}else cf.append(el('p','この表示モデルの信頼度は未評価です。','muted'));cf.append(el('p','SS〜Cは過去の同系統に対する相対的な研究評価です。少数標本は未評価。データ充足・一致度は参考表示のみ。投票・見送り判定には使用しません。','muted'));main.append(cf);}
       const legacy=el('details',undefined,'br6517-fold br39-legacy');legacy.append(el('summary','旧予想1〜3を比較する（検証用）'));const legacyBody=el('div','開くと旧候補を取得します。','muted');legacy.append(legacyBody);tickets.append(legacy);
       let oldBusy=false,oldDone=false;
       legacy.addEventListener('toggle',async()=>{
@@ -2901,7 +2902,7 @@ main,main>*,.v431-panel,.v431-panel>*,.v431-controls,.v431-controls>*{min-width:
    });
  }
  // Ensure top-level header does not misrepresent an older release.
- const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.79';
+ const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.80';
  const title=document.querySelector('title');if(title)title.textContent='BOAT RACE AI Dashboard v4.4.0';
  // The venue selector already exists in race view; start on race rather than the duplicate 24-venue home.
  const initial=nav.querySelector('[data-tab="raceView"]');if(initial)initial.click();
@@ -2993,7 +2994,7 @@ if(watch){
 // Result finance: use ONLY settled pre-race snapshots; exclude pending and missing.
 // Replace old footer version text without changing legacy model labels.
 document.querySelectorAll('.footer').forEach(f=>{f.innerHTML=f.innerHTML.replace(/v4\.3\.5/g,'v4.4.1');});
-const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.79';
+const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.80';
 })();
 </script>
 
@@ -3046,7 +3047,7 @@ window.addEventListener('focus',()=>refresh(false));
 nav?.addEventListener('click',e=>{if(e.target.closest('[data-tab]'))setTimeout(()=>refresh(true),250);});
 setTimeout(()=>refresh(true),900);
 // Diagnose pending vs absent snapshot; neither is automatically a losing bet.
-const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.79';
+const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.80';
 document.querySelectorAll('footer,.footer').forEach(x=>{x.innerHTML=x.innerHTML.replace(/v4\.4\.1|v4\.3\.5/g,'v4.4.3');});
 })();
 </script>
@@ -4614,7 +4615,7 @@ function boot(){
  const official=document.createElement('a');official.href='https://www.boatrace.jp/';official.target='_blank';official.rel='noopener noreferrer';official.textContent='公式BOAT RACEで確認';
  body.append(document.createElement('br'),official);details.append(summary,body);notice.insertAdjacentElement('afterend',details);
  // Version label describes dashboard UI, not Worker deployment.
- const eyebrow=document.querySelector('header .eyebrow');if(eyebrow){eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.79';}
+ const eyebrow=document.querySelector('header .eyebrow');if(eyebrow){eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.80';}
  document.title='BOAT RACE AI | Dashboard';
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
@@ -4795,7 +4796,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    const normalizeStatus=()=>{const current=status.textContent||'';if(current!==message&&/HTTP 404/.test(current))status.textContent=message;};
    const obs=new MutationObserver(normalizeStatus);obs.observe(status,{childList:true,characterData:true,subtree:true});normalizeStatus();}
   // Mark the consolidated UI revision without claiming the Worker was updated.
-  const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.79';
+  const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.80';
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
@@ -5050,9 +5051,9 @@ function init(){const home=$('home'),manage=$('manageView');if(!home||!manage)re
  const globalMetrics=document.querySelector('main > .grid');if(globalMetrics){const stats=$('stats');if(stats)stats.prepend(globalMetrics);}
  const legacyHome=$('v620HomeHeader');if(legacyHome)legacyHome.hidden=true;
  const topQuick=$('v590QuickNav');if(topQuick)topQuick.hidden=true;
- const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.79';document.title='BOAT RACE AI Dashboard v6.5.79';
+ const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.5.80';document.title='BOAT RACE AI Dashboard v6.5.80';
  const oldHomeLink=[...manage.querySelectorAll('button')].find(b=>b.textContent==='全国24場を開く');if(oldHomeLink){oldHomeLink.textContent='全国24場・レース詳細を開く';oldHomeLink.onclick=e=>{e.stopImmediatePropagation();nav('detail');};oldHomeLink.addEventListener('click',e=>{e.stopImmediatePropagation();nav('detail');},true);}
- const footer=document.querySelector('.footer');if(footer)footer.innerHTML=footer.innerHTML.replace(/v\d+\.\d+\.\d+/,'v6.5.79');
+ const footer=document.querySelector('.footer');if(footer)footer.innerHTML=footer.innerHTML.replace(/v\d+\.\d+\.\d+/,'v6.5.80');
  }catch(e){console.warn('Home optional layout:',e);}return true;
 }
 function bootHome(){try{if(init())return true;}catch(e){console.warn('Home boot:',e);homeStarted=false;}return false;}
@@ -5430,7 +5431,7 @@ note.textContent='選手順位：'+available.map(p=>{const v=eligible(p);return 
 <script id="nexus-report-6575">(()=>{'use strict';
 const box=document.getElementById('nexusResearchHome'),out=document.getElementById('nexusResearchResult'),btn=document.getElementById('nexusResearchRefresh');if(!box||!out||!btn)return;
 let last=null,at=0,busy=false;const today=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10),vis=()=>box.open&&!document.hidden&&box.getClientRects().length>0,pct=x=>typeof x==='number'&&Number.isFinite(x)?x.toFixed(2)+'%':'—',yen=x=>typeof x==='number'&&Number.isFinite(x)?x.toLocaleString('ja-JP')+'円':'—';
-function render(j,err=false){out.replaceChildren();const msg=document.createElement('p');msg.textContent=(err?'更新失敗・前回値 ／ ':'')+(j?.date||today())+' JST ／ '+(j?.status||'取得不可');out.append(msg);if(j?.status!=='reported'&&j?.status!=='no_records')return;for(const [label,key] of [['NEXUS表示（正式採用＋CORE）','nexus_display'],['正式採用研究のみ','formal_research'],['同一レースの元CORE','paired_core']]){const x=j[key];if(!x)continue;const p=document.createElement('p');p.textContent=label+'：'+x.settled+'/'+x.saved+'R照合 ／ 的中率 '+pct(x.hit_rate_percent)+' ／ 回収率 '+pct(x.roi_percent)+' ／ 仮想収支 '+yen(x.profit_yen);out.append(p);}if(!j.formal_research?.saved){const p=document.createElement('p');p.textContent='正式採用の保存記録はまだありません。';out.append(p);}if(j.invalid_choice){const p=document.createElement('p');p.textContent='不正な採用記録 '+j.invalid_choice+'件（表示成績から除外）';out.append(p);}}
+function render(j,err=false){out.replaceChildren();const msg=document.createElement('p');msg.textContent=(err?'更新失敗・前回値 ／ ':'')+(j?.date||today())+' JST ／ '+(j?.status||'取得不可');out.append(msg);if(j?.status!=='reported'&&j?.status!=='no_records')return;for(const [label,key] of [['NEXUS表示（正式採用＋CORE）','nexus_display'],['正式採用研究のみ','formal_research'],['同一レースの元CORE','paired_core']]){const x=j[key];if(!x)continue;const p=document.createElement('p');p.textContent=label+'：'+x.settled+'/'+x.saved+'R照合 ／ 的中率 '+pct(x.hit_rate_percent)+' ／ 回収率 '+pct(x.roi_percent)+' ／ 仮想収支 '+yen(x.profit_yen);out.append(p);}if(!j.formal_research?.saved){const p=document.createElement('p');p.textContent='正式採用の保存記録はまだありません。';out.append(p);}if(j.invalid_choice){const p=document.createElement('p');p.textContent='不正な採用記録 '+j.invalid_choice+'件（表示成績から除外）';out.append(p);}const c=j.confidence;if(c?.version==='nexus-confidence-research-v1'){const h=document.createElement('p');h.textContent='信頼度別の検証（研究）／ 学習日 '+(c.training_dates?.length||0)+'日';out.append(h);for(const k of ['SS','S','A','B','C','未評価']){const x=c.grades?.[k];if(!x)continue;const p=document.createElement('p');p.textContent=k+'：'+x.settled+'/'+x.saved+'R ／ 1着 '+pct(x.head_accuracy==null?null:x.head_accuracy*100)+' ／ 3連単 '+pct(x.hit_rate_percent)+' ／ 仮想回収率 '+pct(x.roi_percent);out.append(p);}const p=document.createElement('p');p.textContent='未評価も集計。信頼度は利益を保証しません。';out.append(p);}}
 async function load(force=false){if(!vis()||busy)return;const date=today();if(!force&&last?.date===date&&Date.now()-at<300000)return;busy=true;btn.disabled=true;const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);try{const r=await fetch('https://boat-race-api.7phr5nzkbt.workers.dev/nexus-research-results?date='+date,{cache:'no-store',signal:ctl.signal});const j=await r.json();if(!r.ok||j.date!==date||j.version!=='nexus-research-results-v1'||!['reported','no_records'].includes(j.status))throw Error('not available');if(today()!==date)return;last=j;at=Date.now();render(j);}catch{if(last?.date===today())render(last,true);else render(null);}finally{clearTimeout(timer);busy=false;btn.disabled=false;}}
 box.addEventListener('toggle',()=>load());btn.addEventListener('click',()=>load(true));document.addEventListener('visibilitychange',()=>load());setInterval(()=>load(),60000);
 })();</script>
