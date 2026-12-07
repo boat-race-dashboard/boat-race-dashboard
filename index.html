@@ -4,8 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#171032">
-  <title>BOAT RACE AI Dashboard v6.6.0 | Home overview</title>
+  <title>BOAT RACE AI Dashboard v6.6.1 | Home overview</title>
 
+<script id="br661-selection-policy">
+window.br661PickRace=function(payload,day,now,last){
+ if(!payload||payload.date!==day||!Array.isArray(payload.venues))return null;
+ const rows=[];for(const v of payload.venues){const n=Number(v.number);if(!Number.isInteger(n)||n<1||n>24||v.data_available!==true||v.cancellation_verified===true&&v.cancellation_status==='cancelled')continue;
+ const cancelled=new Set(v.cancellation_verified===true&&Array.isArray(v.cancelled_races)?v.cancelled_races.map(x=>Number(typeof x==='object'?x.race:x)):[]);
+ for(const x of v.race_closing_times||[]){const r=Number(x.race??x.race_number??x.rno),raw=String(x.closing_at||'').trim().replace(' ','T');if(!Number.isInteger(r)||r<1||r>12||cancelled.has(r)||!raw.startsWith(day+'T'))continue;const time=Date.parse(raw+(/(?:Z|[+-]\d{2}:?\d{2})$/.test(raw)?'':'+09:00'));if(Number.isFinite(time)&&new Date(time+9*3600000).toISOString().slice(0,10)===day)rows.push({v:n,r,time});}}
+ rows.sort((a,b)=>a.time-b.time||a.v-b.v||a.r-b.r);const next=rows.find(x=>x.time>now);if(next)return {...next,reason:'next'};
+ if(last&&last.date===day){const saved=rows.find(x=>x.v===Number(last.v)&&x.r===Number(last.r));if(saved)return {...saved,reason:'last_viewed'};}
+ return rows.length?{...rows[rows.length-1],reason:'last_scheduled'}:null;
+};
+</script>
 <script id="br6537-home-watchdog">
 (function(){
  function check(){var root=document.getElementById('br6521Home'),day=document.getElementById('bhDay');if(!root||!day||root.dataset.wired==='1')return;day.textContent='初期化未完了';var fields=['bhOps','bhSchedule','bhCompare','bhCoverage'];for(var i=0;i<fields.length;i++){var n=document.getElementById(fields[i]);if(n)n.textContent='ホームの初期化が完了していません。ページを再読み込みしてください。';}}
@@ -515,7 +526,7 @@ function put(k,d){if(!validate(k,d))return false;const old=get(k);if(old&&Date.p
  window.dispatchEvent(new CustomEvent('br6515-odds',{detail:{key:k}}));return true;}
  const stamp=d=>d?new Date(d.fetched_at_utc).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'未取得';
  window.__br6515Odds={key,get,put,stamp,validate};
- // v6.6.0: display-only official exhibition store shared by gateway, preview and warmup.
+ // v6.6.1: display-only official exhibition store shared by gateway, preview and warmup.
  const exPrefix='br6524:official-exhibition:',exMem=new Map(),exMaxAge=48*3600000;
  function partialIdentity595(k,d){const t=Date.parse(d?.checked_at_utc),r=Date.parse(d?.received_at_utc);return !!k&&!!d&&key(d.date,d.venue,d.race)===k&&d.source==='BOAT RACE official beforeinfo'&&d.upstream_http===200&&d.source_url==='https://www.boatrace.jp/owpc/pc/race/beforeinfo?hd='+d.date.replace(/-/g,'')+'&jcd='+String(Number(d.venue)).padStart(2,'0')+'&rno='+Number(d.race)&&!d.display_gateway?.suppressed&&Number.isFinite(t)&&Number.isFinite(r)&&t<=r&&r-t<=60000&&r<=Date.now()+5000;}
  function exNormalize595(k,d){if(!d||!Object.prototype.hasOwnProperty.call(d,'official_display_observation'))return d;const o=d.official_display_observation;if(o?.display_only!==true||!['partial','complete'].includes(o.time?.status)||!partialIdentity595(k,d)||!Array.isArray(o.time.values)||o.time.values.length<1||o.time.values.length>6)return null;return {...d,status:o.time.values.length===6?'verified_table':'partial_official_table',exhibition_count:o.time.values.length,values:o.time.values,display_only:true};}
@@ -532,7 +543,7 @@ function put(k,d){if(!validate(k,d))return false;const old=get(k);if(old&&Date.p
   window.dispatchEvent(new CustomEvent('br6524-exhibition',{detail:{key:k}}));return true;
  }
  const exStamp=d=>new Date(d.received_at_utc||d.checked_at_utc).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
- // v6.6.0: independent display-only official ST evidence. Never feed prediction inputs.
+ // v6.6.1: independent display-only official ST evidence. Never feed prediction inputs.
  const stPrefix='br6557:official-start-display:',stMem=new Map(),stMaxAge=48*3600000;
  function stDisplayValid(k,d){
   if(!k||!d||key(d.date,d.venue,d.race)!==k||d.source!=='BOAT RACE official beforeinfo'||d.upstream_http!==200||d.display_only!==true||!['candidate_six_boats','candidate_partial_boats'].includes(d.official_start_audit?.status)||!startSubset595(d.official_start_audit.values,d.official_start_audit.status==='candidate_six_boats'))return false;
@@ -965,7 +976,7 @@ main > #enterpriseBar,main > #enterpriseDecision,main > #enterpriseQuickNav,main
       <button class="secondary danger" id="clear" style="margin-top:10px">全記録を削除</button>
     </div>
   </section>
-  <div class="footer">個人用ダッシュボード v6.6.0<br>公式・非公式の取得元を区別する個人用研究ダッシュボード / 予測は未校正・投票推奨ではありません</div>
+  <div class="footer">個人用ダッシュボード v6.6.1<br>公式・非公式の取得元を区別する個人用研究ダッシュボード / 予測は未校正・投票推奨ではありません</div>
 </main>
 <script>
 const VENUES=['桐生','戸田','江戸川','平和島','多摩川','浜名湖','蒲郡','常滑','津','三国','びわこ','住之江','尼崎','鳴門','丸亀','児島','宮島','徳山','下関','若松','芦屋','福岡','唐津','大村'];
@@ -1860,16 +1871,16 @@ loadAutoPredictions();
     <div class="hero-caption">公式優先・非公式補完の参考情報。AI予想への公式データ反映は未検証です。締切・開催・投票可否は公式情報で確認してください。</div>`;
   home.insertBefore(hero,home.firstChild);
   const hv=document.getElementById('heroVenue'),hr=document.getElementById('heroRace'),dots=document.getElementById('heroRaceDots');
-  VENUES.forEach((name,i)=>hv.add(new Option(String(i+1).padStart(2,'0')+' '+name,String(i+1))));
+  hv.add(new Option('開催場を選択',''));VENUES.forEach((name,i)=>hv.add(new Option(name,String(i+1))));
   for(let i=1;i<=12;i++)hr.add(new Option(i+'R',String(i)));
   function updateHero(){
     const v=Number(hv.value),r=Number(hr.value);
-    document.getElementById('heroRaceTitle').textContent=(VENUES[v-1]||'競艇場')+' '+r+'R';
-    const sub=document.getElementById('heroRaceSub'),key=[scheduleDate.value,v,r].join('/');if(sub.dataset.sourceKey!==key){sub.dataset.sourceKey=key;sub.textContent=(scheduleDate.value||'日付未指定')+' / 出走表の取得元を確認中';}
+    const has=Number.isInteger(v)&&v>=1&&v<=24;hero.classList.toggle('br661-unselected',!has);document.getElementById('heroRaceTitle').textContent=has?VENUES[v-1]+' '+r+'R':'レースを選択';dots.querySelectorAll('button').forEach(b=>b.disabled=!has);
+    const sub=document.getElementById('heroRaceSub'),key=[scheduleDate.value,v,r].join('/');if(sub.dataset.sourceKey!==key){sub.dataset.sourceKey=key;sub.textContent=has?'出走表の取得元を確認中':'開催日程を確認中・会場は手動でも選べます';}
     [...dots.children].forEach((b,i)=>b.classList.toggle('active',i+1===r));
   }
   for(let i=1;i<=12;i++){const b=document.createElement('button');b.type='button';b.textContent=i+'R';b.setAttribute('aria-label',i+'レースを選択');b.onclick=()=>{hr.value=String(i);syncToDetail();requestAnimationFrame(()=>document.querySelector('.cockpit-tabs')?.scrollIntoView({behavior:'smooth',block:'start'}));};dots.append(b);}
-  function syncToDetail(){const changed=selectionKey40()!==lastSelection40;if(changed)resetPrediction40();raceVenueSelect.value=hv.value;raceNumberSelect.value=hr.value;selected=VENUES[Number(hv.value)-1];renderVenues();updateHero();loadLinkedEntry();if(!document.getElementById('cockpitPrediction').hidden)loadCockpitPrediction();if(!document.getElementById('cockpitOdds').hidden)loadOdds();}
+  function syncToDetail(){if(!hv.value){updateHero();return;}const changed=selectionKey40()!==lastSelection40;if(changed)resetPrediction40();raceVenueSelect.value=hv.value;raceNumberSelect.value=hr.value;selected=VENUES[Number(hv.value)-1];renderVenues();updateHero();loadLinkedEntry();if(!document.getElementById('cockpitPrediction').hidden)loadCockpitPrediction();if(!document.getElementById('cockpitOdds').hidden)loadOdds();}
   function syncFromDetail(){const changed=hv.value!==raceVenueSelect.value||hr.value!==raceNumberSelect.value;hv.value=raceVenueSelect.value;hr.value=raceNumberSelect.value;updateHero();loadLinkedEntry();if(changed||selectionKey40()!==lastSelection40){resetPrediction40();if(!document.getElementById('cockpitPrediction').hidden)loadCockpitPrediction();if(!document.getElementById('cockpitOdds').hidden)loadOdds();}}
   let entryRequestId=0, predictionRequestId=0;
   let linkedAbort=null, linkedKey=null, linkedPayload=null;
@@ -2041,9 +2052,9 @@ loadAutoPredictions();
     for(const x of raw){const key=String(x?.combination||''),parts=key.split('-');if(!/^[1-6]-[1-6]-[1-6]$/.test(key)||new Set(parts).size!==3||seen.has(key)||!br6517Finite(x?.probability)||Number(x.probability)<0||Number(x.probability)>1)return null;seen.add(key);rows.push({key,parts:parts.map(Number),p:Number(x.probability)});}
     return Math.abs(rows.reduce((n,x)=>n+x.p,0)-1)<.001?rows:null;
   }
-  // v6.6.0: illustrative, client-only maneuver animation. No scoring, result or odds input.
+  // v6.6.1: illustrative, client-only maneuver animation. No scoring, result or odds input.
   const motion41Types={inside_hold:{label:'イン逃げ・内残り',description:'内側の艇が小さい旋回半径で回る形。外側の艇は広い弧を描きます。'},inside_sashi:{label:'内差し',description:'内側の艇が先に旋回し、その後ろから2コースの艇が内寄りの軌道へ入る形。'},center_attack:{label:'センターまくり',description:'センターの艇が外側から先行して旋回する形。内側の艇との軌道の違いを示します。'},outside_break:{label:'まくり差し・外伸び',description:'外寄りの艇が旋回中に内側へ寄る形。艇の間を通る動きは模式的な表現です。'}};
-  // v6.6.0: authored illustrative paths, not trajectory inference.
+  // v6.6.1: authored illustrative paths, not trajectory inference.
   function motion41Point(lane,kind,t){
     const r=44+(lane-1)*23,cx=525,cy=205;
     const actor={inside_hold:1,inside_sashi:2,center_attack:3,outside_break:4}[kind];
@@ -2189,7 +2200,7 @@ loadAutoPredictions();
       fold.addEventListener('toggle',async()=>{if(!fold.open||busy||done||!sameSelection())return;busy=true;out.textContent='展示前の保存済み予想を確認中…';try{const prior=await readSaved40(window.__br6515Odds.key(date,venue,race),'pre');if(!sameSelection()||!panel.isConnected)return;if(!prior){out.textContent='展示前の保存済み予想はありません。';done=true;return;}const pre=prior.fourth,preDist=br6517Distribution(pre);if(!preDist||!dist){out.textContent='比較に必要な120通りの保存データが揃いません。';done=true;return;}out.replaceChildren();const t=el('table',undefined,'br6517-positions'),h=el('tr');['艇','展示前1着','展示後1着'].forEach(x=>h.append(el('th',x)));const th=el('thead');th.append(h);t.append(th);const tb=el('tbody');for(let n=1;n<=6;n++){const tr=el('tr');tr.append(el('td',n+'号艇'),el('td',br6517Pct(preDist.reduce((a,x)=>a+(x.parts[0]===n?x.p:0),0))),el('td',br6517Pct(dist.reduce((a,x)=>a+(x.parts[0]===n?x.p:0),0))));tb.append(tr);}t.append(tb);out.append(t,el('p','保存時点の推定値の比較です。変化の原因を展示だけに限定できません。','muted'));done=true;}catch(e){if(sameSelection()&&panel.isConnected)out.textContent='取得失敗：'+String(e.message||e)+'（閉じて開くと再試行）';}finally{busy=false;}});panel.append(fold);
     }
   }
-  // v6.6.0: bounded in-memory saved prediction reads, stable render identity.
+  // v6.6.1: bounded in-memory saved prediction reads, stable render identity.
   const saved40=new Map(),flight40=new Map(),readFlight40=new Map(),checked40=new Map();
   let lastSelection40=null,renderEpoch40=0,renderSignature40=null,showResearch531=true,manualResearch536=null;
   function researchVisible536(record){return !!record?.displayFourth&&(manualResearch536===null?record.displayFourth.main_research_display?.version==='main-research-display-v1':manualResearch536);}
@@ -2272,7 +2283,7 @@ loadAutoPredictions();
   }
 
   let entryFlight40=null,entryFlightKey40=null;
-  function loadLinkedEntry(){const k=selectionKey40();if(entryFlight40&&entryFlightKey40===k)return entryFlight40;entryFlightKey40=k;const job=loadLinkedEntry40();entryFlight40=job;const end=()=>{if(entryFlight40===job){entryFlight40=null;entryFlightKey40=null;}};job.then(end,end);return job;}
+  function loadLinkedEntry(){const k=selectionKey40();if(!k)return Promise.resolve();if(entryFlight40&&entryFlightKey40===k)return entryFlight40;entryFlightKey40=k;const job=loadLinkedEntry40();entryFlight40=job;const end=()=>{if(entryFlight40===job){entryFlight40=null;entryFlightKey40=null;}};job.then(end,end);return job;}
   async function loadLinkedEntry40(){
     const id=++entryRequestId,date=scheduleDate.value,venue=hv.value,race=hr.value;
     const status=document.getElementById('linkedEntryStatus'),body=document.getElementById('linkedEntryBody');
@@ -2335,7 +2346,7 @@ loadAutoPredictions();
   let predictionPollKey44=null,predictionPollAt44=0;
   setInterval(()=>{if(document.hidden||!navigator.onLine||!document.getElementById('cockpitPrediction')?.getClientRects().length||!document.getElementById('raceView')?.getClientRects().length)return;const k=selectionKey40();if(!k)return;const t=window.__br6516Display.deadline(k),remaining=t-Date.now();if(!Number.isFinite(t)||remaining<=0||remaining>30*60000)return;if(k!==predictionPollKey44){predictionPollKey44=k;predictionPollAt44=0;}if(Date.now()-Math.max(predictionPollAt44,checked40.get(k)||0)>=30000){predictionPollAt44=Date.now();loadCockpitPrediction();}},5000);
   let oddsPollKey43=null,oddsPollAt43=0;setInterval(()=>{if(document.hidden||!navigator.onLine||!document.getElementById('cockpitOdds')?.getClientRects().length||!document.getElementById('raceView')?.getClientRects().length)return;const k=selectionKey40();if(!k)return;const wait=window.__br6516Display.delay('odds',k);if(k!==oddsPollKey43){oddsPollKey43=k;oddsPollAt43=0;}if(Number.isFinite(wait)&&Date.now()-oddsPollAt43>=wait){oddsPollAt43=Date.now();loadOdds();}},5000);
-  hv.value=raceVenueSelect.value;hr.value=raceNumberSelect.value;lastSelection40=selectionKey40();updateHero();loadLinkedEntry();
+  hv.value='';hr.value='1';lastSelection40=selectionKey40();updateHero();
 })();
 
 
@@ -2901,7 +2912,7 @@ main,main>*,.v431-panel,.v431-panel>*,.v431-controls,.v431-controls>*{min-width:
    });
  }
  // Ensure top-level header does not misrepresent an older release.
- const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.6.0';
+ const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.6.1';
  const title=document.querySelector('title');if(title)title.textContent='BOAT RACE AI Dashboard v4.4.0';
  // The venue selector already exists in race view; start on race rather than the duplicate 24-venue home.
  const initial=nav.querySelector('[data-tab="raceView"]');if(initial)initial.click();
@@ -2993,7 +3004,7 @@ if(watch){
 // Result finance: use ONLY settled pre-race snapshots; exclude pending and missing.
 // Replace old footer version text without changing legacy model labels.
 document.querySelectorAll('.footer').forEach(f=>{f.innerHTML=f.innerHTML.replace(/v4\.3\.5/g,'v4.4.1');});
-const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.6.0';
+const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.6.1';
 })();
 </script>
 
@@ -3010,8 +3021,8 @@ const $=id=>document.getElementById(id), API='https://boat-race-api.7phr5nzkbt.w
 const labelTime=iso=>{if(!iso)return '未取得';const d=new Date(iso);return Number.isNaN(d.getTime())?'不明':d.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',second:'2-digit'});};
 const stamp=()=>labelTime(new Date().toISOString());
 const status=document.createElement('div');status.id='v442AutoStatus';
-status.innerHTML='<span class="v442-live">● 自動更新ON</span><span>更新試行：<strong id="v442Last">未実行</strong></span><span id="v442AutoError"></span>';
-const nav=document.querySelector('.tabs');if(nav)nav.after(status);
+status.innerHTML='<span class="v442-live">● 自動更新</span><span class="br661-at" title="画面更新試行時刻（データ取得時刻ではありません）"><strong id="v442Last">未実行</strong></span><span id="v442AutoError"></span>';
+const nav=document.querySelector('.tabs');const head=document.querySelector('header');if(head)head.append(status);else if(nav)nav.after(status);
 let running=false,lastRefresh=0;
 function active(){return document.querySelector('.tabs [data-tab].active')?.dataset.tab||'';}
 function refresh(force=false){
@@ -3037,6 +3048,7 @@ function refresh(force=false){
  $('v442Last').textContent=stamp();
  running=false;
 }
+window.br661RefreshVisible=()=>{const current=active();if(current==='home'){document.querySelector('#br85Home button')?.click();}else if(current==='stats'){document.querySelector('#br85Analysis button')?.click();}else if(current==='manageView'){document.querySelector('#br85Admin button')?.click();}else if(current==='raceView'&&!$('heroVenue')?.value){window.br661RefreshSchedule?.();}else refresh(true);};
 // Existing odds code exposes the actual upstream timestamp (fetched_at_utc).
 // Display a refresh indicator without pretending that the official odds were updated at the browser refresh time.
 const oddsStamp=$('v431Stamp');if(oddsStamp)oddsStamp.title='公式オッズ取得時刻はWorkerが返した fetched_at_utc。画面の自動更新時刻とは異なります。';
@@ -3046,7 +3058,7 @@ window.addEventListener('focus',()=>refresh(false));
 nav?.addEventListener('click',e=>{if(e.target.closest('[data-tab]'))setTimeout(()=>refresh(true),250);});
 setTimeout(()=>refresh(true),900);
 // Diagnose pending vs absent snapshot; neither is automatically a losing bet.
-const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.6.0';
+const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.6.1';
 document.querySelectorAll('footer,.footer').forEach(x=>{x.innerHTML=x.innerHTML.replace(/v4\.4\.1|v4\.3\.5/g,'v4.4.3');});
 })();
 </script>
@@ -3145,6 +3157,11 @@ const names=['桐生','戸田','江戸川','平和島','多摩川','浜名湖','
 const nav=document.createElement('section');nav.id='v446Nav';nav.innerHTML='<div class="v446-head">開催場・締切順からワンタップで選択</div><div class="v446-switch"><button type="button" class="active" data-mode="venues">開催一覧</button><button type="button" data-mode="closing">締切順</button></div><div id="v446Content">日程取得中…</div><p class="v446-note" id="v446Note">予定時刻は参考値です。投票締切は公式サイトで確認してください。</p>';
 hero.parentNode.insertBefore(nav,hero);
 let mode='venues',rows=[],loaded=false,fetchTime=0,fetchDay='',inflight=null,deadline=NaN;
+let autoSelecting=false,selectionDate='',viewed={};try{viewed=JSON.parse(localStorage.getItem('br661-viewed-races')||'{}')||{};if(typeof viewed!=='object'||Array.isArray(viewed))viewed={};}catch{}
+function recordSelection(){if(autoSelecting||!venue.value||!race.value)return;selectionDate=date.value;viewed[selectionDate]={date:selectionDate,v:Number(venue.value),r:Number(race.value)};try{const keep=Object.keys(viewed).sort().slice(-14);viewed=Object.fromEntries(keep.map(k=>[k,viewed[k]]));localStorage.setItem('br661-viewed-races',JSON.stringify(viewed));}catch{}}
+function initialRace(json,day){if(date.value!==day||selectionDate===day||venue.value)return;const choice=window.br661PickRace(json,day,Date.now(),viewed[day]);if(!choice){document.getElementById('heroRaceSub').textContent='日程未確認・開催場を選択してください';return;}autoSelecting=true;try{venue.value=String(choice.v);race.value=String(choice.r);venue.dispatchEvent(new Event('change',{bubbles:true}));}finally{autoSelecting=false;}recordSelection();}
+venue.addEventListener('change',recordSelection);race.addEventListener('change',recordSelection);document.getElementById('heroRaceDots')?.addEventListener('click',recordSelection);document.getElementById('heroRaceTitle')&&new MutationObserver(recordSelection).observe(document.getElementById('heroRaceTitle'),{childList:true});
+window.br661ClearSelection=function(){selectionDate='';venue.value='';race.value='1';};
 const now=()=>Date.now();
 const parse=s=>{if(!s)return NaN;const t=String(s).trim().replace(' ','T');return Date.parse(t+(/(?:Z|[+-]\d{2}:?\d{2})$/.test(t)?'':'+09:00'));};
 const hhmm=s=>String(s||'').slice(11,16);
@@ -3190,10 +3207,10 @@ async function refresh(force=false){
  const json=await response.json();if(!Array.isArray(json.venues))throw Error('invalid schedule');
  const cancelledVenues=json.venues.filter(v=>v.cancellation_status==='cancelled'&&v.cancellation_verified===true).map(v=>v.name);
  const next=[];for(const v of json.venues){if(v.cancellation_status==='cancelled'&&v.cancellation_verified===true)continue;for(const x of v.race_closing_times||[]){const n=Number(v.number),r=Number(x.race??x.race_number??x.rno),time=parse(x.closing_at);if(n>=1&&n<=24&&r>=1&&r<=12&&Number.isFinite(time))next.push({v:n,r,time,raw:x.closing_at,grade:gradeLabel654(x.meeting_grade)});}}
- rows=next;loaded=true;fetchDay=day;fetchTime=now();document.getElementById('v446Note').textContent='日程データ '+new Set(rows.map(x=>x.v)).size+'場／取得 '+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit'})+'。'+(cancelledVenues.length?'公式中止：'+cancelledVenues.join('、')+'（締切順から除外）。':'中止未確認の場は表示される場合があります。')+' 非公式日程のため締切変更は公式で確認してください。';render();
- }catch(e){loaded=false;rows=[];render();document.getElementById('v446Note').textContent='日程取得失敗：'+e.message+'。締切時刻を推測表示しません。';}finally{inflight=null;}})();return inflight;
+ if(date.value!==day)return;rows=next;loaded=true;fetchDay=day;fetchTime=now();initialRace(json,day);document.getElementById('v446Note').textContent='日程データ '+new Set(rows.map(x=>x.v)).size+'場／取得 '+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit'})+'。'+(cancelledVenues.length?'公式中止：'+cancelledVenues.join('、')+'（締切順から除外）。':'中止未確認の場は表示される場合があります。')+' 非公式日程のため締切変更は公式で確認してください。';render();
+ }catch(e){if(date.value===day){loaded=false;rows=[];render();if(!venue.value)document.getElementById('heroRaceSub').textContent='日程取得失敗・開催場を選択してください';document.getElementById('v446Note').textContent='日程取得失敗：'+e.message+'。締切時刻を推測表示しません。';}}finally{inflight=null;if(date.value!==day)queueMicrotask(()=>refresh(true));}})();return inflight;
 }
-nav.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;render();}));
+window.br661RefreshSchedule=()=>refresh(true);nav.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;render();}));
 venue.addEventListener('change',()=>{drawClock();if(mode==='venues')render();});race.addEventListener('change',drawClock);
 document.getElementById('heroRaceDots')?.addEventListener('click',()=>setTimeout(drawClock,0));date.addEventListener('change',()=>refresh(true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true);});
@@ -4615,7 +4632,7 @@ function boot(){
  const official=document.createElement('a');official.href='https://www.boatrace.jp/';official.target='_blank';official.rel='noopener noreferrer';official.textContent='公式BOAT RACEで確認';
  body.append(document.createElement('br'),official);details.append(summary,body);notice.insertAdjacentElement('afterend',details);
  // Version label describes dashboard UI, not Worker deployment.
- const eyebrow=document.querySelector('header .eyebrow');if(eyebrow){eyebrow.textContent='BOAT RACE / 24 VENUES · v6.6.0';}
+ const eyebrow=document.querySelector('header .eyebrow');if(eyebrow){eyebrow.textContent='BOAT RACE / 24 VENUES · v6.6.1';}
  document.title='BOAT RACE AI | Dashboard';
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
@@ -4796,7 +4813,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    const normalizeStatus=()=>{const current=status.textContent||'';if(current!==message&&/HTTP 404/.test(current))status.textContent=message;};
    const obs=new MutationObserver(normalizeStatus);obs.observe(status,{childList:true,characterData:true,subtree:true});normalizeStatus();}
   // Mark the consolidated UI revision without claiming the Worker was updated.
-  const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.6.0';
+  const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.6.1';
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
@@ -5056,9 +5073,9 @@ function init(){const home=$('home'),manage=$('manageView');if(!home||!manage)re
  const globalMetrics=document.querySelector('main > .grid');if(globalMetrics){const stats=$('stats');if(stats)stats.prepend(globalMetrics);}
  const legacyHome=$('v620HomeHeader');if(legacyHome)legacyHome.hidden=true;
  const topQuick=$('v590QuickNav');if(topQuick)topQuick.hidden=true;
- const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.6.0';document.title='BOAT RACE AI Dashboard v6.6.0';
+ const eyebrow=document.querySelector('header .eyebrow');if(eyebrow)eyebrow.textContent='BOAT RACE / 24 VENUES · v6.6.1';document.title='BOAT RACE AI Dashboard v6.6.1';
  const oldHomeLink=[...manage.querySelectorAll('button')].find(b=>b.textContent==='全国24場を開く');if(oldHomeLink){oldHomeLink.textContent='全国24場・レース詳細を開く';oldHomeLink.onclick=e=>{e.stopImmediatePropagation();nav('detail');};oldHomeLink.addEventListener('click',e=>{e.stopImmediatePropagation();nav('detail');},true);}
- const footer=document.querySelector('.footer');if(footer)footer.innerHTML=footer.innerHTML.replace(/v\d+\.\d+\.\d+/,'v6.6.0');
+ const footer=document.querySelector('.footer');if(footer)footer.innerHTML=footer.innerHTML.replace(/v\d+\.\d+\.\d+/,'v6.6.1');
  }catch(e){console.warn('Home optional layout:',e);}return true;
 }
 function bootHome(){try{if(init())return true;}catch(e){console.warn('Home boot:',e);homeStarted=false;}return false;}
@@ -5482,7 +5499,7 @@ const research=fold(analysis,'選手ランキング・EVOLVE・信頼度研究',
 // Keep old tools reachable; their old native routes remain the owner of these actions.
 const old=fold(admin,'旧画面・手動記録','br85Legacy');const buttons=el('div',undefined,old,'br85LegacyNav');for(const [target,label] of [['watchlistView','旧・注目レース'],['v434Purchase','実購入記録'],['v431OddsMain','旧オッズ画面']]){const native=document.querySelector('.tabs [data-tab="'+target+'"]');if(native)btn(buttons,label,()=>{native.click();window.scrollTo(0,0);});}if($('v39Add'))btn(buttons,'手動登録',()=>$('v39Add').click());if($('v39Result'))btn(buttons,'結果手動入力',()=>$('v39Result').click());
 // Show race selection and prediction first; preserve all auxiliary controls in a disclosure.
-const cockpit=$('raceCockpit'),tools=fold(race,'締切順・開催場・補助ツール','br85RaceTools');for(const id of ['br6550RaceStrip','v560Dock','v446Nav','v550QuickBar','venueBoard']){const n=$(id);if(n)tools.append(n);}if(cockpit)race.prepend(cockpit);const tabs=cockpit?.querySelector('.cockpit-tabs'),pred=tabs?.querySelector('[data-cockpit-tab="prediction"]');if(pred){tabs.prepend(pred);pred.textContent='AI分析';}const pre=tabs?.querySelector('[data-cockpit-tab="preview"]');if(pre)pre.textContent='展示';const line=el('div',undefined,null,'br85DateLine');const lab=el('label','対象日',line);lab.htmlFor='br85RaceDate';const date=el('input',undefined,line,'br85RaceDate');date.type='date';const source=$('scheduleDate');date.value=source?.value||day();date.addEventListener('change',()=>{if(source&&date.value&&source.value!==date.value){source.value=date.value;source.dispatchEvent(new Event('change',{bubbles:true}));}});source?.addEventListener('change',()=>{date.value=source.value;});const refresh=btn(line,'表示を更新',()=>{if(visible('raceView')&&navigator.onLine)window.__br6516RefreshDetail?.();});refresh.className='secondary';cockpit?.querySelector('.hero-choose')?.before(line);
+const cockpit=$('raceCockpit'),tools=fold(race,'締切順・開催場・補助ツール','br85RaceTools');for(const id of ['br6550RaceStrip','v560Dock','v446Nav','v550QuickBar','venueBoard']){const n=$(id);if(n)tools.append(n);}if(cockpit)race.prepend(cockpit);const tabs=cockpit?.querySelector('.cockpit-tabs'),pred=tabs?.querySelector('[data-cockpit-tab="prediction"]');if(pred){tabs.prepend(pred);pred.textContent='AI分析';}const pre=tabs?.querySelector('[data-cockpit-tab="preview"]');if(pre)pre.textContent='展示';const line=el('div',undefined,null,'br85DateLine');const lab=el('label','対象日',line);lab.htmlFor='br85RaceDate';const date=el('input',undefined,line,'br85RaceDate');date.type='date';const source=$('scheduleDate');date.value=source?.value||day();date.addEventListener('change',()=>{if(source&&date.value&&source.value!==date.value){window.br661ClearSelection?.();source.value=date.value;source.dispatchEvent(new Event('change',{bubbles:true}));}});source?.addEventListener('change',()=>{date.value=source.value;});const refresh=btn(line,'表示を更新',()=>{if(visible('raceView')&&navigator.onLine)window.__br6516RefreshDetail?.();});refresh.className='secondary';cockpit?.querySelector('.hero-choose')?.before(line);
 for(const id of ['home','stats','manageView']){new MutationObserver(()=>{if(visible(id)){render();load();}}).observe($(id),{attributes:true,attributeFilter:['class','hidden']});}document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});window.addEventListener('online',()=>load(true));setInterval(()=>load(),180000);render();load();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();})();
 </script>
@@ -5536,6 +5553,13 @@ const a=$('br85AnalysisBody');function precisionTable(){const d=a?.querySelector
 // Expose state through existing controls, no model or DB writes.
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();})();
+</script>
+
+<style id="br661-compact-head">
+header{display:grid!important;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:4px 8px;padding:5px 12px!important;min-height:54px!important}header .eyebrow,header>small{display:none!important}header h1{font-size:17px!important;margin:0!important;white-space:nowrap}header #v442AutoStatus{margin:0!important;display:flex;flex-direction:column;gap:1px;align-items:flex-end;line-height:1.25;font-size:10px!important}#v442AutoError:empty{display:none}header #br6528QuotaNotice{grid-column:1/-1}#br661Refresh{min-height:44px;min-width:44px;background:transparent;color:#f3d58c;border:1px solid #66517f;border-radius:9px;font-size:22px;padding:0}#v441Deadline{display:none!important}#raceView #raceCockpit .hero-top{gap:6px;align-items:center}#raceView #raceCockpit .hero-title{font-size:21px!important;line-height:1.25}#raceView #raceCockpit .hero-sub{font-size:11px!important;line-height:1.35;margin-top:3px!important}#raceView #raceCockpit #heroRaceStatus{min-height:42px!important;min-width:80px!important;padding:4px!important;border-color:#66517f!important}#raceView #raceCockpit #heroRaceStatus small{font-size:10px!important}#raceView #raceCockpit #heroRaceStatus strong{font-size:14px!important}#br661Selection{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:end;margin:7px 0}#br661Selection #br85DateLine,#raceView #raceCockpit #br661Selection .hero-choose,#raceView #raceCockpit #br661Selection .hero-choose>div:first-child{display:flex!important;flex-direction:column;align-items:stretch!important;gap:3px!important;margin:0!important;width:100%;min-width:0}#br661Selection label{font-size:11px!important;margin:0!important}#br661Selection #br85RaceDate,#br661Selection #heroVenue{height:44px!important;min-width:0!important;max-width:100%!important;padding:5px!important;font-size:14px!important;text-align:center}#br661Selection #br85DateLine button{display:none!important}#raceView #raceCockpit #heroRaceDots{margin:5px 0!important;gap:4px!important}#raceView #raceCockpit #heroRaceDots button{min-height:44px!important;padding:4px!important}#raceView #raceCockpit.br661-unselected .cockpit-tabs,#raceView #raceCockpit.br661-unselected .cockpit-pane,#raceView #raceCockpit.br661-unselected #br660Source,#raceView #raceCockpit.br661-unselected #heroRaceDots{display:none!important}#br661NoRace{font-size:13px;color:#c8badb;padding:9px 0;display:none}#raceCockpit.br661-unselected #br661NoRace{display:block}
+</style>
+<script id="br661-compact-head-init">
+(()=>{function init(){const $=id=>document.getElementById(id),head=document.querySelector('header'),hero=$('raceCockpit'),date=$('br85DateLine'),venue=hero?.querySelector('.hero-choose');if(!head||!hero||!date||!venue||$('br661Selection'))return;const row=document.createElement('div');row.id='br661Selection';date.before(row);row.append(date,venue);const hint=document.createElement('p');hint.id='br661NoRace';hint.textContent='開催日程が確認できると自動選択します。日程未取得の場合は会場を選択してください。';row.after(hint);const b=document.createElement('button');b.type='button';b.id='br661Refresh';b.textContent='↻';b.setAttribute('aria-label','表示中の画面を更新');b.onclick=()=>window.br661RefreshVisible?.();head.append(b);const admin=$('br6530Admin');if(admin){const version=document.createElement('p');version.className='br85-note';version.textContent='Dashboard v6.6.1';admin.prepend(version);}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();})();
 </script>
 
 </body>
